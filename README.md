@@ -2,6 +2,8 @@
 
 墨枢（InkHub）是基于 ZECTRIX NOTE4 设备局域网推送功能开发的一款多来源管理与调度工具。
 
+**0.1.2 更新**：多平台构建、便签自动保存、同 ID 插件更新、AI 写插件、Agent 工作搭子扩展，以及天气、专注计时和今日清单。完整版本记录见 [CHANGELOG](CHANGELOG.md)。
+
 ![墨枢主界面（亮色模式）](docs/images/主页面亮色.png)
 ![墨枢主界面（暗色模式）](docs/images/主页面暗色.png)
 
@@ -40,7 +42,7 @@
 2. **集成 HTTP 推送 SDK**：集成本项目自带的 HTTP 推送 SDK。对于已经集成 [zectrix-local-push-sdk](https://github.com/itopinion/zectrix-local-push-sdk) 的项目，也仅需进行少量修改即可额外集成。
 3. **编写 InkHub 插件**：对于尚未集成 [zectrix-local-push-sdk](https://github.com/itopinion/zectrix-local-push-sdk)、尚处于概念状态的想法，您可以考虑编写一个符合 InkHub 规范的轻量 Python 插件直接接入 InkHub，该方式可以额外获得：注册多个内容通道的能力；将设置页集成进入InkHub便于统一操作的能力。
 
-快速入门编写插件， 可阅读[plugin-development](https://github.com/strincake/screen-scheduler/blob/main/docs/guides/plugin-development.md)，或将该链接传递给AI。
+快速入门编写插件， 可阅读[plugin-development](docs/guides/plugin-development.md)，或将该链接传递给AI。
 
 也可以在“插件与接入 → AI 写插件”中填写需求：选择 API 服务商或本地 MCP，生成后查看源码、下载 ZIP，或进入现有安装预览。支持 OpenAI Chat Completions 兼容接口与 Anthropic Messages，预置 OpenAI、Claude、DeepSeek、通义千问、Kimi、Gemini、Ollama 的 Endpoint，并可自行修改地址和模型名称。密钥仅保留在当前网页会话，其他连接配置保存在本机浏览器。
 
@@ -64,7 +66,15 @@
 
 ## 怎么使用
 
-GitHub Actions 为 Windows x64、Linux x64、macOS Intel 和 Apple Silicon 构建。已发布版本在 [GitHub Releases](https://github.com/strincake/InkHub/releases)，分支构建产物在 [GitHub Actions](https://github.com/strincake/InkHub/actions)。Windows 安装版驻留系统托盘。Linux 和 macOS 运行包需要安装 Python 和 Pillow，见[多平台构建与日常插件](docs/development/multiplatform-and-plugins.md)。
+从 [GitHub Releases](https://github.com/strincake/InkHub/releases) 下载适合电脑的版本。各平台构建产物也可在 [GitHub Actions](https://github.com/strincake/InkHub/actions) 查看。
+
+| 平台 | 安装与运行方式 |
+| --- | --- |
+| Windows x64 | `setup.exe` 安装版或 `portable.zip` 便携版，自带 Python 和 Pillow，支持系统托盘。 |
+| Linux x64 | 解压运行包，安装 Python 3.10+ 和 Pillow 后执行 `./run-inkhub`。 |
+| macOS Intel / Apple Silicon | 下载对应架构的运行包，安装 Python 3.10+ 和 Pillow 后执行 `./run-inkhub`。 |
+
+启动后打开 [本机管理界面](http://127.0.0.1:38476)，配置 NOTE4 的局域网地址，在插件中心启用所需插件。具体平台操作见[多平台构建与日常插件](docs/development/multiplatform-and-plugins.md)。
 
 ## 当前局限
 
@@ -83,14 +93,16 @@ GitHub Actions 为 Windows x64、Linux x64、macOS Intel 和 Apple Silicon 构�
 
 - **屏幕调度**：为每个通道来源可以设置：五级优先级、最低展示时间、任务有效期、临时优先、长期来源空闲回落，以及展示实时调度队列。
 - **设备管理**：每个通道支持单独设置黑白、四灰、十六灰输出，并针对每个来源单独进行设备显示回执，按键回传。
-- **插件中心**：通过 ZIP 安装、启用、配置和卸载本地插件；插件可提供独立主页，并按需要使用宿主设置表单。
+- **插件中心**：通过 ZIP 安装、更新、启用、配置和卸载本地插件；同 ID 更新保留兼容设置及私有数据。插件可提供独立主页和宿主设置表单。
+- **AI 写插件**：通过兼容 API 或本地 MCP 生成插件，查看源码、下载并预览安装；另有外部 AI 插件开发 Skill。
+- **便签与日常工具**：便签实时预览和自动保存，另提供天气、专注计时与每日清单。
 - **本地相册**：一个插件管理多个文件夹来源，支持固定图片、顺序/随机轮播、留边/裁剪及屏幕按键翻图。
 - **Agent 工作搭子**：跟随本机任务状态，显示像素角色、任务分页和可选提示音。接入方法见[工作搭子](plugins/codex-companion/README.md)。
 - **支持外部程序接入**：HTTP v1 与原 SDK 的 UDP 托管入口，支持绑定画面的最长 3 秒提示音，附 Rust / Python HTTP 客户端和示例。
 
 ## Windows 安装版
 
-正式发布时通过 GitHub Release 提供安装包（私有仓库需要读取权限）；当前本机生成结果在 `dist/releases/`。安装版自带 Python、Pillow 与中文字体，普通用户无需编译或配置开发环境。
+安装包通过 GitHub Releases 提供；自行构建的安装包输出到 `dist/releases/`。安装版自带 Python、Pillow 与中文字体，普通用户无需编译或配置开发环境。
 
 启动后驻留右下角托盘，可查看运行状态、打开管理界面或正常退出。关闭网页后仍继续运行。随附插件首次安装时默认禁用。
 
@@ -102,7 +114,7 @@ GitHub Actions 为 Windows x64、Linux x64、macOS Intel 和 Apple Silicon 构�
 
 ## 环境准备
 
-当前启动脚本面向 Windows。开发环境需要：
+以下源码开发命令面向 Windows。Linux 与 macOS 使用[多平台构建说明](docs/development/multiplatform-and-plugins.md)。开发环境需要：
 
 | 工具 | 用途 |
 | --- | --- |
